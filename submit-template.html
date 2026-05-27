@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Template | TemplateCraft</title>
+  <meta name="description" content="Submit a website template draft for TemplateCraft marketplace review.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="submit">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="TemplateCraft home">
+      <span class="brand-mark">TC</span>
+      <span>TemplateCraft</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="templates.html">Templates</a>
+      <a class="nav-link" href="start-selling.html">Start Selling</a>
+      <a class="nav-link" href="pricing.html">Pricing</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <a class="btn btn-small btn-primary" href="seller-dashboard.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero section-band">
+      <p class="eyebrow">Template submission</p>
+      <h1>Submit a Website Template</h1>
+      <p>Capture the product information a seller would provide before a template goes through marketplace review.</p>
+    </section>
+
+    <section class="submission-layout page-section">
+      <form class="contact-form submission-form" id="submissionForm">
+        <div class="form-grid">
+          <label>
+            Template name
+            <input type="text" name="template-name" placeholder="Example: Atlas Agency" required>
+          </label>
+          <label>
+            Category
+            <select name="category" required>
+              <option value="">Choose category</option>
+              <option>Portfolio</option>
+              <option>Business</option>
+              <option>E-commerce</option>
+              <option>Landing Page</option>
+              <option>Blog</option>
+              <option>Agency</option>
+            </select>
+          </label>
+          <label>
+            Price
+            <input type="number" name="price" min="1" placeholder="49" required>
+          </label>
+          <label>
+            Live preview URL
+            <input type="url" name="preview" placeholder="https://example.com/demo" required>
+          </label>
+        </div>
+
+        <label>
+          Short description
+          <textarea name="description" rows="4" placeholder="Explain what the template is for and who should buy it." required></textarea>
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Template ZIP file
+            <input type="file" name="template-file" accept=".zip">
+          </label>
+          <label>
+            Preview image
+            <input type="file" name="preview-image" accept="image/png,image/jpeg,image/webp">
+          </label>
+        </div>
+
+        <label>
+          What's included
+          <textarea name="included" rows="4" placeholder="List pages, components, documentation, licenses, and assets." required></textarea>
+        </label>
+
+        <label>
+          Support notes
+          <textarea name="support" rows="4" placeholder="Explain setup help, update policy, and buyer support expectations." required></textarea>
+        </label>
+
+        <button class="btn btn-primary" type="submit">Save Submission Draft</button>
+        <p class="form-status" id="submissionStatus" role="status"></p>
+      </form>
+
+      <aside class="contact-aside">
+        <h2>Review guidance</h2>
+        <p>Great listings make buyers feel safe. Include a working demo, accurate screenshots, clean files, useful documentation, and transparent compatibility notes.</p>
+        <div class="checklist-block">
+          <h3>Before submitting</h3>
+          <ul>
+            <li>Test mobile and desktop layouts</li>
+            <li>Compress images and remove unused files</li>
+            <li>Add setup instructions</li>
+            <li>Describe licensing clearly</li>
+            <li>Prepare support contact details</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="seller-dashboard.html">Back to Dashboard</a>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">TC</span>
+        <span>TemplateCraft</span>
+      </a>
+      <p>A focused marketplace for buying and selling modern website templates.</p>
+    </div>
+    <div>
+      <h3>Quick links</h3>
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="start-selling.html">Start Selling</a>
+      <a href="seller-dashboard.html">Seller Dashboard</a>
+      <a href="submit-template.html">Submit Template</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <div class="socials" aria-label="Social media links">
+        <a href="#" aria-label="TemplateCraft on X">X</a>
+        <a href="#" aria-label="TemplateCraft on LinkedIn">in</a>
+        <a href="#" aria-label="TemplateCraft on Dribbble">Dr</a>
+      </div>
+      <a href="mailto:support@templatecraft.com">support@templatecraft.com</a>
+    </div>
+    <p class="copyright">&copy; 2026 TemplateCraft. All rights reserved.</p>
+  </footer>
+</body>
+</html>

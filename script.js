@@ -133,6 +133,83 @@
   }
 ];
 
+const sellers = [
+  {
+    id: "pixel-forge",
+    name: "PixelForge Studio",
+    avatar: "PF",
+    specialty: "Agency, SaaS, and launch templates",
+    rating: "4.9",
+    sales: "2,480",
+    joined: "2024",
+    response: "Usually replies within 1 business day",
+    bio: "PixelForge Studio creates polished conversion-focused templates for agencies, startups, and service businesses."
+  },
+  {
+    id: "brightframe",
+    name: "BrightFrame Labs",
+    avatar: "BF",
+    specialty: "Portfolio and creator websites",
+    rating: "4.8",
+    sales: "1,260",
+    joined: "2025",
+    response: "Usually replies within 2 business days",
+    bio: "BrightFrame Labs designs visual-first portfolios and editorial websites for creators who want a sharp online presence."
+  },
+  {
+    id: "commerce-craft",
+    name: "CommerceCraft",
+    avatar: "CC",
+    specialty: "E-commerce and retail storefronts",
+    rating: "4.9",
+    sales: "1,930",
+    joined: "2024",
+    response: "Usually replies within 1 business day",
+    bio: "CommerceCraft focuses on clean product storytelling, shopping flows, and responsive storefront templates."
+  },
+  {
+    id: "north-ui",
+    name: "North UI Works",
+    avatar: "NU",
+    specialty: "Business, consulting, and content templates",
+    rating: "4.7",
+    sales: "980",
+    joined: "2025",
+    response: "Usually replies within 2 business days",
+    bio: "North UI Works builds practical website systems for consultants, service providers, bloggers, and lean teams."
+  }
+];
+
+const sellerByTemplate = {
+  "nova-portfolio": "brightframe",
+  "orbit-business": "north-ui",
+  "cartwave-ecommerce": "commerce-craft",
+  "launchpad-landing": "pixel-forge",
+  "storyline-blog": "brightframe",
+  "atlas-agency": "pixel-forge",
+  "studiofolio-portfolio": "brightframe",
+  "ledger-business": "north-ui",
+  "marketly-ecommerce": "commerce-craft",
+  "spark-landing": "pixel-forge",
+  "inkwell-blog": "north-ui",
+  "northstar-agency": "pixel-forge"
+};
+
+const templateStats = {
+  "nova-portfolio": { rating: "4.8", sales: "312" },
+  "orbit-business": { rating: "4.7", sales: "280" },
+  "cartwave-ecommerce": { rating: "4.9", sales: "421" },
+  "launchpad-landing": { rating: "4.9", sales: "518" },
+  "storyline-blog": { rating: "4.8", sales: "146" },
+  "atlas-agency": { rating: "5.0", sales: "392" },
+  "studiofolio-portfolio": { rating: "4.7", sales: "205" },
+  "ledger-business": { rating: "4.8", sales: "178" },
+  "marketly-ecommerce": { rating: "4.9", sales: "337" },
+  "spark-landing": { rating: "4.8", sales: "294" },
+  "inkwell-blog": { rating: "4.7", sales: "129" },
+  "northstar-agency": { rating: "4.9", sales: "244" }
+};
+
 const page = document.body.dataset.page;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -141,9 +218,11 @@ function initNavigation() {
   const toggle = $(".nav-toggle");
   const nav = $(".site-nav");
   const currentFile = window.location.pathname.split("/").pop() || "index.html";
+  const sellerPages = ["seller-dashboard.html", "submit-template.html", "seller-store.html"];
 
   $$(".nav-link").forEach((link) => {
-    if (link.getAttribute("href") === currentFile) {
+    const href = link.getAttribute("href");
+    if (href === currentFile || (sellerPages.includes(currentFile) && href === "start-selling.html")) {
       link.classList.add("is-active");
     }
   });
@@ -156,8 +235,19 @@ function initNavigation() {
   });
 }
 
+function getSeller(template) {
+  const sellerId = sellerByTemplate[template.id] || sellers[0].id;
+  return sellers.find((seller) => seller.id === sellerId) || sellers[0];
+}
+
+function getSellerById(id) {
+  return sellers.find((seller) => seller.id === id) || sellers[0];
+}
+
 function templateCard(template, variant = "market") {
   const isFeatured = variant === "featured";
+  const seller = getSeller(template);
+  const stats = templateStats[template.id] || { rating: seller.rating, sales: "New" };
   return `
     <article class="template-card">
       <a class="template-image" href="template-detail.html?id=${template.id}" aria-label="View ${template.name}">
@@ -169,6 +259,11 @@ function templateCard(template, variant = "market") {
           <span class="template-price">${template.price}</span>
         </div>
         <h3>${template.name}</h3>
+        <div class="seller-mini">
+          <a href="seller-store.html?seller=${seller.id}">by ${seller.name}</a>
+          <span>${stats.rating} rating</span>
+          <span>${stats.sales} sales</span>
+        </div>
         <p>${template.description}</p>
         <div class="template-actions ${isFeatured ? "single" : ""}">
           <a class="btn btn-secondary" href="template-detail.html?id=${template.id}">${isFeatured ? "View Template" : "Live Preview"}</a>
@@ -200,8 +295,9 @@ function renderMarketplace() {
   const render = () => {
     const query = searchInput.value.trim().toLowerCase();
     const results = templates.filter((template) => {
+      const seller = getSeller(template);
       const matchesFilter = activeFilter === "All" || template.category === activeFilter;
-      const haystack = `${template.name} ${template.category} ${template.description}`.toLowerCase();
+      const haystack = `${template.name} ${template.category} ${template.description} ${seller.name} ${seller.specialty}`.toLowerCase();
       return matchesFilter && haystack.includes(query);
     });
 
@@ -246,10 +342,63 @@ function renderTemplateDetail() {
   $("#detailPrice").textContent = selected.price;
   $("#detailDescription").textContent = selected.description;
   $("#detailPreviewButton").href = selected.image;
+  const seller = getSeller(selected);
+  const stats = templateStats[selected.id] || { rating: seller.rating, sales: "New" };
+  $("#detailSeller").innerHTML = `
+    <div class="seller-avatar">${seller.avatar}</div>
+    <div>
+      <span>Sold by</span>
+      <a href="seller-store.html?seller=${seller.id}">${seller.name}</a>
+      <p>${seller.specialty} &bull; ${stats.rating} rating &bull; ${stats.sales} sales</p>
+    </div>
+  `;
   renderList($("#detailFeatures"), selected.features);
   renderList($("#detailIncluded"), selected.included);
   renderList($("#detailCompatibility"), selected.compatibility);
   $("#relatedTemplates").innerHTML = related.map((template) => templateCard(template, "featured")).join("");
+}
+
+function renderSellerStore() {
+  if (page !== "store") return;
+
+  const params = new URLSearchParams(window.location.search);
+  const seller = getSellerById(params.get("seller"));
+  const storeTemplates = templates.filter((template) => getSeller(template).id === seller.id);
+  const visibleTemplates = storeTemplates.length ? storeTemplates : templates.slice(0, 3);
+
+  document.title = `${seller.name} Store | TemplateCraft`;
+  $("#storeAvatar").textContent = seller.avatar;
+  $("#storeName").textContent = seller.name;
+  $("#storeSpecialty").textContent = seller.specialty;
+  $("#storeBio").textContent = seller.bio;
+  $("#storeRating").textContent = seller.rating;
+  $("#storeSales").textContent = seller.sales;
+  $("#storeJoined").textContent = seller.joined;
+  $("#storeResponse").textContent = seller.response;
+  $("#storeTemplates").innerHTML = visibleTemplates.map((template) => templateCard(template)).join("");
+}
+
+function renderDashboardItems() {
+  const target = $("#dashboardItems");
+  if (!target) return;
+
+  const seller = sellers[0];
+  const sellerTemplates = templates.filter((template) => getSeller(template).id === seller.id).slice(0, 4);
+  target.innerHTML = sellerTemplates.map((template) => {
+    const stats = templateStats[template.id] || { rating: seller.rating, sales: "New" };
+    return `
+      <tr>
+        <td>
+          <strong>${template.name}</strong>
+          <span>${template.category}</span>
+        </td>
+        <td>${template.price}</td>
+        <td>${stats.sales}</td>
+        <td>${stats.rating}</td>
+        <td><span class="status-pill">Live</span></td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function initContactForm() {
@@ -264,8 +413,23 @@ function initContactForm() {
   });
 }
 
+function initSubmissionForm() {
+  const form = $("#submissionForm");
+  const status = $("#submissionStatus");
+  if (!form || !status) return;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    status.textContent = "Template draft saved for marketplace review. Backend upload and approval would connect in the next build phase.";
+    form.reset();
+  });
+}
+
 initNavigation();
 renderFeaturedTemplates();
 renderMarketplace();
 renderTemplateDetail();
+renderSellerStore();
+renderDashboardItems();
 initContactForm();
+initSubmissionForm();

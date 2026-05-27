@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Store | TemplateCraft</title>
+  <meta name="description" content="View a TemplateCraft seller storefront with templates, ratings, sales, and support information.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="store">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="TemplateCraft home">
+      <span class="brand-mark">TC</span>
+      <span>TemplateCraft</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="templates.html">Templates</a>
+      <a class="nav-link" href="start-selling.html">Start Selling</a>
+      <a class="nav-link" href="pricing.html">Pricing</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <a class="btn btn-small btn-primary" href="templates.html">Browse Templates</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="store-hero section-band">
+      <div class="store-identity">
+        <div class="seller-avatar large-avatar" id="storeAvatar">PF</div>
+        <div>
+          <p class="eyebrow">Seller store</p>
+          <h1 id="storeName">Seller name</h1>
+          <p id="storeSpecialty">Seller specialty</p>
+        </div>
+      </div>
+      <p id="storeBio">Seller bio.</p>
+      <div class="store-stats">
+        <div>
+          <span>Rating</span>
+          <strong id="storeRating">4.9</strong>
+        </div>
+        <div>
+          <span>Total sales</span>
+          <strong id="storeSales">2,480</strong>
+        </div>
+        <div>
+          <span>Joined</span>
+          <strong id="storeJoined">2024</strong>
+        </div>
+        <div>
+          <span>Support</span>
+          <strong id="storeResponse">Usually replies within 1 business day</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section">
+      <div class="section-head align-left">
+        <p class="eyebrow">Seller catalog</p>
+        <h2>Templates from this store</h2>
+        <p>These product cards use the same marketplace components buyers see across TemplateCraft.</p>
+      </div>
+      <div id="storeTemplates" class="template-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="final-cta">
+      <div>
+        <p class="eyebrow">Become a seller</p>
+        <h2>Create your own TemplateCraft storefront</h2>
+        <p>Use this seller store page as the front-end model for creator profiles and public catalogs.</p>
+      </div>
+      <div class="final-actions">
+        <a class="btn btn-primary" href="start-selling.html">Start Selling</a>
+        <a class="btn btn-secondary" href="submit-template.html">Submit Template</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">TC</span>
+        <span>TemplateCraft</span>
+      </a>
+      <p>A focused marketplace for buying and selling modern website templates.</p>
+    </div>
+    <div>
+      <h3>Quick links</h3>
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="start-selling.html">Start Selling</a>
+      <a href="seller-dashboard.html">Seller Dashboard</a>
+      <a href="submit-template.html">Submit Template</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <div class="socials" aria-label="Social media links">
+        <a href="#" aria-label="TemplateCraft on X">X</a>
+        <a href="#" aria-label="TemplateCraft on LinkedIn">in</a>
+        <a href="#" aria-label="TemplateCraft on Dribbble">Dr</a>
+      </div>
+      <a href="mailto:support@templatecraft.com">support@templatecraft.com</a>
+    </div>
+    <p class="copyright">&copy; 2026 TemplateCraft. All rights reserved.</p>
+  </footer>
+</body>
+</html>

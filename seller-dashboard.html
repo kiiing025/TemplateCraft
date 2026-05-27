@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard | TemplateCraft</title>
+  <meta name="description" content="Preview the TemplateCraft seller dashboard for managing listings, sales, reviews, and payouts.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="TemplateCraft home">
+      <span class="brand-mark">TC</span>
+      <span>TemplateCraft</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="templates.html">Templates</a>
+      <a class="nav-link" href="start-selling.html">Start Selling</a>
+      <a class="nav-link" href="pricing.html">Pricing</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <a class="btn btn-small btn-primary" href="submit-template.html">Submit Template</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero section-band">
+      <p class="eyebrow">Seller workspace</p>
+      <h1>Seller Dashboard</h1>
+      <p>A front-end preview of how sellers would manage listings, review status, marketplace sales, and payout readiness.</p>
+    </section>
+
+    <section class="dashboard-layout page-section">
+      <aside class="dashboard-sidebar">
+        <div class="seller-profile-block">
+          <div class="seller-avatar">PF</div>
+          <div>
+            <h2>PixelForge Studio</h2>
+            <p>Agency, SaaS, and launch templates</p>
+          </div>
+        </div>
+        <a class="sidebar-link is-active" href="seller-dashboard.html">Overview</a>
+        <a class="sidebar-link" href="submit-template.html">Submit Template</a>
+        <a class="sidebar-link" href="seller-store.html?seller=pixel-forge">Public Store</a>
+        <a class="sidebar-link" href="contact.html">Support</a>
+      </aside>
+
+      <div class="dashboard-main">
+        <div class="dashboard-topbar">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2>Marketplace performance</h2>
+          </div>
+          <a class="btn btn-primary" href="submit-template.html">New Template</a>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <span>Total sales</span>
+            <strong>$18,420</strong>
+            <p>Across approved listings</p>
+          </article>
+          <article class="metric-card">
+            <span>Templates live</span>
+            <strong>4</strong>
+            <p>Public marketplace products</p>
+          </article>
+          <article class="metric-card">
+            <span>Average rating</span>
+            <strong>4.9</strong>
+            <p>From verified buyers</p>
+          </article>
+          <article class="metric-card">
+            <span>Pending review</span>
+            <strong>2</strong>
+            <p>Awaiting marketplace approval</p>
+          </article>
+        </div>
+
+        <section class="dashboard-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Live listings</h3>
+              <p>Sample seller products rendered from the TemplateCraft catalog.</p>
+            </div>
+            <a href="seller-store.html?seller=pixel-forge">View store</a>
+          </div>
+          <div class="table-wrap">
+            <table class="seller-table">
+              <thead>
+                <tr>
+                  <th>Template</th>
+                  <th>Price</th>
+                  <th>Sales</th>
+                  <th>Rating</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardItems"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <article class="dashboard-panel">
+            <h3>Review queue</h3>
+            <p class="panel-copy">Two submitted templates are waiting for admin review. The backend phase should add moderation states, reviewer notes, and approval history.</p>
+            <div class="queue-list">
+              <span><strong>Fintech Landing Kit</strong> In review</span>
+              <span><strong>Creator Bio Site</strong> Needs preview image</span>
+            </div>
+          </article>
+          <article class="dashboard-panel">
+            <h3>Payout readiness</h3>
+            <p class="panel-copy">Connect this section to Stripe Connect or another marketplace payment provider when real seller accounts are added.</p>
+            <div class="payout-box">
+              <strong>$2,180</strong>
+              <span>Estimated next payout</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">TC</span>
+        <span>TemplateCraft</span>
+      </a>
+      <p>A focused marketplace for buying and selling modern website templates.</p>
+    </div>
+    <div>
+      <h3>Quick links</h3>
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="start-selling.html">Start Selling</a>
+      <a href="seller-dashboard.html">Seller Dashboard</a>
+      <a href="submit-template.html">Submit Template</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <div class="socials" aria-label="Social media links">
+        <a href="#" aria-label="TemplateCraft on X">X</a>
+        <a href="#" aria-label="TemplateCraft on LinkedIn">in</a>
+        <a href="#" aria-label="TemplateCraft on Dribbble">Dr</a>
+      </div>
+      <a href="mailto:support@templatecraft.com">support@templatecraft.com</a>
+    </div>
+    <p class="copyright">&copy; 2026 TemplateCraft. All rights reserved.</p>
+  </footer>
+</body>
+</html>
