@@ -213,6 +213,26 @@ const templateStats = {
 const page = document.body.dataset.page;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+let backendOnline = false;
+
+async function apiRequest(path, options = {}) {
+  const headers = options.body instanceof FormData
+    ? {}
+    : { "Content-Type": "application/json" };
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...headers,
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
+}
 
 function initNavigation() {
   const toggle = $(".nav-toggle");
@@ -236,12 +256,33 @@ function initNavigation() {
 }
 
 function getSeller(template) {
+  if (template.seller) return template.seller;
   const sellerId = sellerByTemplate[template.id] || sellers[0].id;
   return sellers.find((seller) => seller.id === sellerId) || sellers[0];
 }
 
 function getSellerById(id) {
   return sellers.find((seller) => seller.id === id) || sellers[0];
+}
+
+async function loadMarketplaceData() {
+  try {
+    const data = await apiRequest("/api/catalog");
+    backendOnline = true;
+    templates.splice(0, templates.length, ...data.templates);
+    sellers.splice(0, sellers.length, ...data.sellers);
+    Object.keys(sellerByTemplate).forEach((key) => delete sellerByTemplate[key]);
+    Object.keys(templateStats).forEach((key) => delete templateStats[key]);
+    data.templates.forEach((template) => {
+      if (template.seller?.id) sellerByTemplate[template.id] = template.seller.id;
+      templateStats[template.id] = {
+        rating: template.rating,
+        sales: template.sales
+      };
+    });
+  } catch {
+    backendOnline = false;
+  }
 }
 
 function templateCard(template, variant = "market") {
@@ -267,7 +308,7 @@ function templateCard(template, variant = "market") {
         <p>${template.description}</p>
         <div class="template-actions ${isFeatured ? "single" : ""}">
           <a class="btn btn-secondary" href="template-detail.html?id=${template.id}">${isFeatured ? "View Template" : "Live Preview"}</a>
-          ${isFeatured ? "" : `<a class="btn btn-primary" href="pricing.html">Buy Now</a>`}
+          ${isFeatured ? "" : `<a class="btn btn-primary buy-button" href="pricing.html" data-template-id="${template.id}">Buy Now</a>`}
         </div>
       </div>
     </article>
@@ -342,6 +383,11 @@ function renderTemplateDetail() {
   $("#detailPrice").textContent = selected.price;
   $("#detailDescription").textContent = selected.description;
   $("#detailPreviewButton").href = selected.image;
+  const buyButton = $("#detailBuyButton");
+  if (buyButton) {
+    buyButton.href = "pricing.html";
+    buyButton.dataset.templateId = selected.id;
+  }
   const seller = getSeller(selected);
   const stats = templateStats[selected.id] || { rating: seller.rating, sales: "New" };
   $("#detailSeller").innerHTML = `
@@ -378,14 +424,49 @@ function renderSellerStore() {
   $("#storeTemplates").innerHTML = visibleTemplates.map((template) => templateCard(template)).join("");
 }
 
-function renderDashboardItems() {
+async function renderDashboardItems() {
   const target = $("#dashboardItems");
   if (!target) return;
 
-  const seller = sellers[0];
-  const sellerTemplates = templates.filter((template) => getSeller(template).id === seller.id).slice(0, 4);
+  let seller = sellers[0];
+  let sellerTemplates = templates.filter((template) => getSeller(template).id === seller.id).slice(0, 4);
+  let metrics = null;
+
+  if (backendOnline) {
+    try {
+      const data = await apiRequest("/api/seller/dashboard");
+      seller = data.seller;
+      sellerTemplates = data.listings;
+      metrics = data.metrics;
+    } catch {
+      target.dataset.authRequired = "true";
+    }
+  }
+
+  if ($("#dashboardSellerName")) $("#dashboardSellerName").textContent = seller.name;
+  if ($("#dashboardSellerSpecialty")) $("#dashboardSellerSpecialty").textContent = seller.specialty;
+  if ($("#dashboardSellerAvatar")) $("#dashboardSellerAvatar").textContent = seller.avatar;
+  if (metrics) {
+    if ($("#metricTotalSales")) $("#metricTotalSales").textContent = `$${Math.round(metrics.totalSales / 100).toLocaleString("en-US")}`;
+    if ($("#metricLiveTemplates")) $("#metricLiveTemplates").textContent = metrics.liveTemplates;
+    if ($("#metricAverageRating")) $("#metricAverageRating").textContent = metrics.averageRating;
+    if ($("#metricPendingReview")) $("#metricPendingReview").textContent = metrics.pendingReview;
+  }
+
+  if (target.dataset.authRequired === "true") {
+    target.innerHTML = `
+      <tr>
+        <td colspan="5">
+          <strong>Sign in as a seller to load your dashboard.</strong>
+          <span>Use seller@templatecraft.local with password templatecraft123.</span>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
   target.innerHTML = sellerTemplates.map((template) => {
-    const stats = templateStats[template.id] || { rating: seller.rating, sales: "New" };
+    const stats = templateStats[template.id] || { rating: template.rating || seller.rating, sales: template.sales || "New" };
     return `
       <tr>
         <td>
@@ -395,7 +476,7 @@ function renderDashboardItems() {
         <td>${template.price}</td>
         <td>${stats.sales}</td>
         <td>${stats.rating}</td>
-        <td><span class="status-pill">Live</span></td>
+        <td><span class="status-pill">${template.status === "pending" ? "Review" : "Live"}</span></td>
       </tr>
     `;
   }).join("");
@@ -418,18 +499,217 @@ function initSubmissionForm() {
   const status = $("#submissionStatus");
   if (!form || !status) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    status.textContent = "Template draft saved for marketplace review. Backend upload and approval would connect in the next build phase.";
-    form.reset();
+    status.textContent = "Saving submission...";
+
+    if (!backendOnline) {
+      status.textContent = "Template draft saved for marketplace review. Run the Node server to store submissions in the backend.";
+      form.reset();
+      return;
+    }
+
+    try {
+      await apiRequest("/api/templates", {
+        method: "POST",
+        body: new FormData(form)
+      });
+      status.textContent = "Template submitted for admin review.";
+      form.reset();
+    } catch (error) {
+      status.textContent = error.message;
+    }
   });
 }
 
-initNavigation();
-renderFeaturedTemplates();
-renderMarketplace();
-renderTemplateDetail();
-renderSellerStore();
-renderDashboardItems();
-initContactForm();
-initSubmissionForm();
+function initAuthForms() {
+  const loginForm = $("#loginForm");
+  const registerForm = $("#registerForm");
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = $("#loginStatus");
+      status.textContent = "Signing in...";
+      try {
+        const form = Object.fromEntries(new FormData(loginForm));
+        const data = await apiRequest("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify(form)
+        });
+        status.textContent = `Signed in as ${data.user.name}.`;
+        window.location.href = data.user.role === "admin" ? "admin.html" : data.user.role === "seller" ? "seller-dashboard.html" : "templates.html";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = $("#registerStatus");
+      status.textContent = "Creating account...";
+      try {
+        const form = Object.fromEntries(new FormData(registerForm));
+        const data = await apiRequest("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify(form)
+        });
+        status.textContent = `Account created for ${data.user.name}.`;
+        window.location.href = data.user.role === "seller" ? "seller-dashboard.html" : "templates.html";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+  }
+}
+
+async function initAuthBadge() {
+  if (!backendOnline) return;
+  try {
+    const data = await apiRequest("/api/me");
+    const nav = $(".site-nav");
+    if (!nav) return;
+    const existing = $(".auth-nav-item");
+    if (existing) existing.remove();
+
+    if (!data.user) {
+      nav.insertAdjacentHTML("beforeend", `<a class="nav-link auth-nav-item" href="auth.html">Sign In</a>`);
+      return;
+    }
+
+    const destination = data.user.role === "admin" ? "admin.html" : data.user.role === "seller" ? "seller-dashboard.html" : "templates.html";
+    nav.insertAdjacentHTML("beforeend", `
+      <span class="auth-nav-item auth-pill">
+        <a href="${destination}">${data.user.name}</a>
+        <button type="button" id="logoutButton">Logout</button>
+      </span>
+    `);
+    $("#logoutButton").addEventListener("click", async () => {
+      await apiRequest("/api/auth/logout", { method: "POST", body: "{}" });
+      window.location.href = "index.html";
+    });
+  } catch {
+    // Static hosting still works without the backend.
+  }
+}
+
+function initCheckoutButtons() {
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest(".buy-button");
+    if (!button) return;
+
+    event.preventDefault();
+    const templateId = button.dataset.templateId;
+    if (!templateId || !backendOnline) {
+      window.location.href = "pricing.html";
+      return;
+    }
+
+    const originalText = button.textContent;
+    button.textContent = "Starting checkout...";
+    try {
+      const data = await apiRequest("/api/checkout/create", {
+        method: "POST",
+        body: JSON.stringify({ templateId })
+      });
+      window.location.href = data.url;
+    } catch (error) {
+      button.textContent = originalText;
+      alert(error.message);
+    }
+  });
+}
+
+async function renderAdminSubmissions() {
+  const target = $("#adminSubmissions");
+  if (!target) return;
+
+  if (!backendOnline) {
+    target.innerHTML = `<p class="panel-copy">Run the Node server to use the admin review queue.</p>`;
+    return;
+  }
+
+  try {
+    const data = await apiRequest("/api/admin/submissions");
+    if (!data.submissions.length) {
+      target.innerHTML = `<p class="panel-copy">No pending submissions right now.</p>`;
+      return;
+    }
+
+    target.innerHTML = data.submissions.map((template) => `
+      <article class="admin-submission" data-template-id="${template.id}">
+        <div>
+          <span class="tag">${template.category}</span>
+          <h3>${template.name}</h3>
+          <p>${template.description}</p>
+          <small>${template.price} &bull; ${template.seller?.name || "Unknown seller"}</small>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-primary admin-action" type="button" data-action="approve" data-template-id="${template.id}">Approve</button>
+          <button class="btn btn-secondary admin-action" type="button" data-action="reject" data-template-id="${template.id}">Reject</button>
+        </div>
+      </article>
+    `).join("");
+  } catch (error) {
+    target.innerHTML = `<p class="panel-copy">${error.message}. Sign in as admin@templatecraft.local.</p>`;
+  }
+}
+
+function initAdminActions() {
+  const target = $("#adminSubmissions");
+  if (!target) return;
+
+  target.addEventListener("click", async (event) => {
+    const button = event.target.closest(".admin-action");
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const templateId = button.dataset.templateId;
+    button.textContent = action === "approve" ? "Approving..." : "Rejecting...";
+    try {
+      await apiRequest(`/api/admin/templates/${templateId}/${action}`, {
+        method: "POST",
+        body: "{}"
+      });
+      await renderAdminSubmissions();
+    } catch (error) {
+      button.textContent = action === "approve" ? "Approve" : "Reject";
+      alert(error.message);
+    }
+  });
+}
+
+function renderPurchaseSuccess() {
+  const message = $("#purchaseMessage");
+  if (!message) return;
+  const params = new URLSearchParams(window.location.search);
+  const order = params.get("order");
+  const session = params.get("session_id");
+  message.textContent = session
+    ? "Stripe returned successfully. Add webhook handling before production fulfillment."
+    : order
+      ? `Demo order ${order.slice(0, 8)} was saved locally.`
+      : "Thanks for buying from TemplateCraft.";
+}
+
+async function initApp() {
+  initNavigation();
+  await loadMarketplaceData();
+  await initAuthBadge();
+  renderFeaturedTemplates();
+  renderMarketplace();
+  renderTemplateDetail();
+  renderSellerStore();
+  await renderDashboardItems();
+  await renderAdminSubmissions();
+  initAdminActions();
+  initContactForm();
+  initSubmissionForm();
+  initAuthForms();
+  initCheckoutButtons();
+  renderPurchaseSuccess();
+}
+
+initApp();

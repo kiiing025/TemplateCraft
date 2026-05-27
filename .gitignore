@@ -1,0 +1,10 @@
+node_modules/
+data/*.sqlite
+data/*.sqlite-*
+uploads/*
+!uploads/.gitkeep
+!uploads/packages/.gitkeep
+!uploads/previews/.gitkeep
+.env
+.server.*
+npm-debug.log*

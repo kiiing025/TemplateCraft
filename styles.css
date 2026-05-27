@@ -105,6 +105,30 @@ textarea {
   color: var(--blue-dark);
 }
 
+.auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.auth-pill a {
+  color: var(--blue-dark);
+}
+
+.auth-pill button {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--navy);
+  cursor: pointer;
+  font-weight: 800;
+}
+
 .nav-toggle {
   display: none;
   width: 42px;
@@ -1017,6 +1041,13 @@ h3 {
   align-items: start;
 }
 
+.auth-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
 .submission-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.7fr);
@@ -1307,6 +1338,32 @@ h3 {
   color: var(--muted);
 }
 
+.admin-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.admin-submission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.admin-submission p,
+.admin-submission small {
+  color: var(--muted);
+}
+
+.admin-submission h3 {
+  margin-top: 10px;
+}
+
 .site-footer {
   display: grid;
   grid-template-columns: minmax(240px, 1.2fr) minmax(140px, 0.5fr) minmax(180px, 0.6fr);
@@ -1400,6 +1457,7 @@ h3 {
   .split-section,
   .detail-layout,
   .contact-layout,
+  .auth-layout,
   .submission-layout,
   .seller-callout,
   .marketplace-role-grid,
@@ -1526,5 +1584,11 @@ h3 {
   .site-footer {
     grid-template-columns: 1fr;
     padding: 26px;
+  }
+
+  .auth-pill,
+  .admin-submission {
+    align-items: stretch;
+    grid-template-columns: 1fr;
   }
 }

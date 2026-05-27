@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | TemplateCraft</title>
+  <meta name="description" content="Sign in or create a TemplateCraft buyer or seller account.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="auth">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="TemplateCraft home">
+      <span class="brand-mark">TC</span>
+      <span>TemplateCraft</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="templates.html">Templates</a>
+      <a class="nav-link" href="start-selling.html">Start Selling</a>
+      <a class="nav-link" href="pricing.html">Pricing</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+      <a class="btn btn-small btn-primary" href="templates.html">Browse Templates</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero section-band">
+      <p class="eyebrow">Marketplace accounts</p>
+      <h1>Sign in to TemplateCraft</h1>
+      <p>Use a buyer, seller, or admin account to test the full marketplace backend locally.</p>
+    </section>
+
+    <section class="auth-layout page-section">
+      <form class="contact-form" id="loginForm">
+        <h2>Sign in</h2>
+        <label>
+          Email
+          <input type="email" name="email" placeholder="seller@templatecraft.local" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" placeholder="templatecraft123" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Sign In</button>
+        <p class="form-status" id="loginStatus" role="status"></p>
+      </form>
+
+      <form class="contact-form" id="registerForm">
+        <h2>Create account</h2>
+        <div class="form-grid">
+          <label>
+            Name
+            <input type="text" name="name" placeholder="Your name" required>
+          </label>
+          <label>
+            Role
+            <select name="role" required>
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Email
+          <input type="email" name="email" placeholder="you@example.com" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" placeholder="At least 8 characters" required>
+        </label>
+        <label>
+          Store name
+          <input type="text" name="storeName" placeholder="Only needed for seller accounts">
+        </label>
+        <button class="btn btn-secondary" type="submit">Create Account</button>
+        <p class="form-status" id="registerStatus" role="status"></p>
+      </form>
+    </section>
+
+    <section class="page-section section-band">
+      <div class="section-head">
+        <p class="eyebrow">Local demo accounts</p>
+        <h2>Test the roles quickly</h2>
+        <p>Password for all seeded demo accounts is <strong>templatecraft123</strong>.</p>
+      </div>
+      <div class="benefit-grid">
+        <article class="benefit-card">
+          <h3>Seller</h3>
+          <p>seller@templatecraft.local</p>
+        </article>
+        <article class="benefit-card">
+          <h3>Admin</h3>
+          <p>admin@templatecraft.local</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">TC</span>
+        <span>TemplateCraft</span>
+      </a>
+      <p>A focused marketplace for buying and selling modern website templates.</p>
+    </div>
+    <div>
+      <h3>Quick links</h3>
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="start-selling.html">Start Selling</a>
+      <a href="seller-dashboard.html">Seller Dashboard</a>
+      <a href="admin.html">Admin Review</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <a href="mailto:support@templatecraft.com">support@templatecraft.com</a>
+    </div>
+    <p class="copyright">&copy; 2026 TemplateCraft. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "templatecraft",
+  "version": "1.0.0",
+  "description": "TemplateCraft marketplace MVP for buying and selling website templates.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings server.js",
+    "smoke": "node --no-warnings scripts/smoke-test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiiing025/TemplateCraft.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kiiing025/TemplateCraft/issues"
+  },
+  "homepage": "https://github.com/kiiing025/TemplateCraft#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.1.1",
+    "stripe": "^22.1.1"
+  }
+}
